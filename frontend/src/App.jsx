@@ -10,6 +10,10 @@ const SUGGESTION_CHIPS = [
   "Order food for me",
 ];
 
+function formatPlainText(text) {
+  return (text || "").replace(/\*\*/g, "").replace(/^\* /gm, "• ");
+}
+
 export default function App() {
   const [token, setToken] = useState("");
   const [profile, setProfile] = useState({
@@ -25,7 +29,6 @@ export default function App() {
         "Hey! I'm Twiggy Genie 🍽️ Tell me what you're craving (English, Hinglish, or ಕನ್ನಡ), and I'll find safe dishes matching your diet & allergies.",
     },
   ]);
-  const [traces, setTraces] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [cart, setCart] = useState({ items: [], subtotal: 0, delivery_eta_min: 0, restaurant: null });
@@ -56,7 +59,7 @@ export default function App() {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, traces]);
+  }, [messages]);
 
   async function refreshCart(authToken = token) {
     if (!authToken) return;
@@ -153,19 +156,7 @@ export default function App() {
         for (const raw of events) {
           if (!raw.startsWith("data: ")) continue;
           const ev = JSON.parse(raw.slice(6));
-          if (ev.type === "tool_call") {
-            setTraces((t) => [...t, { id: Date.now() + Math.random(), name: ev.name, args: ev.args, result: null }]);
-          } else if (ev.type === "tool_result") {
-            setTraces((t) => {
-              const copy = [...t];
-              for (let i = copy.length - 1; i >= 0; i--) {
-                if (copy[i].name === ev.name && copy[i].result === null) {
-                  copy[i] = { ...copy[i], result: ev.result };
-                  break;
-                }
-              }
-              return copy;
-            });
+          if (ev.type === "tool_result") {
             if (ev.name === "add_to_cart" || ev.name === "view_cart" || ev.name === "preview_order") {
               refreshCart();
             }
@@ -202,11 +193,11 @@ export default function App() {
         <div className="chat-area">
           {messages.map((m, i) => (
             <div key={i} className={`msg ${m.role}`}>
-              {m.content}
+              {formatPlainText(m.content)}
               {m.role === "assistant" && (
                 <button
                   type="button"
-                  onClick={() => speakText(m.content)}
+                  onClick={() => speakText(formatPlainText(m.content))}
                   style={{
                     marginLeft: 8,
                     background: "transparent",
@@ -223,19 +214,7 @@ export default function App() {
             </div>
           ))}
 
-          {traces.slice(-6).map((tr) => (
-            <details key={tr.id} className="trace-card">
-              <summary>
-                🔧 MCP Tool: {tr.name} {tr.result ? "✓" : "…"}
-              </summary>
-              <pre>
-                {`args: ${JSON.stringify(tr.args, null, 2)}\n`}
-                {tr.result ? `result: ${JSON.stringify(tr.result, null, 2).slice(0, 600)}` : ""}
-              </pre>
-            </details>
-          ))}
-
-          {loading && <div className="msg assistant">Thinking & calling MCP tools…</div>}
+          {loading && <div className="msg assistant">Thinking…</div>}
           <div ref={endRef} />
         </div>
 
