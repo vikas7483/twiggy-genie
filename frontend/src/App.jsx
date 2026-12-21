@@ -5,6 +5,7 @@ const API_BASE = "http://127.0.0.1:8000";
 const SUGGESTION_CHIPS = [
   "Order something spicy under ₹300, no peanuts, I am veg",
   "Kuch tasty South Indian dikhao Bengaluru mein",
+  "ಬೆಂಗಳೂರಿನಲ್ಲಿ 300 ರೂಪಾಯಿ ಒಳಗೆ ಖಾರದ ವೆಜ್ ಊಟ ತೋರಿಸಿ",
   "Show Jain-friendly options under ₹400",
   "Order food for me",
 ];
@@ -21,7 +22,7 @@ export default function App() {
     {
       role: "assistant",
       content:
-        "Hey! I'm **Twiggy Genie** 🍽️ Tell me what you're craving (English or Hinglish), and I'll find safe dishes matching your diet & allergies.",
+        "Hey! I'm Twiggy Genie 🍽️ Tell me what you're craving (English, Hinglish, or ಕನ್ನಡ), and I'll find safe dishes matching your diet & allergies.",
     },
   ]);
   const [traces, setTraces] = useState([]);
@@ -29,6 +30,8 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [cart, setCart] = useState({ items: [], subtotal: 0, delivery_eta_min: 0, restaurant: null });
   const [activeOrder, setActiveOrder] = useState(null);
+  const [lang, setLang] = useState("kn-IN"); // "kn-IN" (Kannada) or "en-IN" (English)
+  const [listening, setListening] = useState(false);
   const endRef = useRef(null);
 
   // Create a fresh authenticated user session on load
@@ -64,7 +67,6 @@ export default function App() {
   }
 
   function startOrderStream(orderId, authToken = token) {
-    // Poll SSE-compatible fetch stream with Bearer header
     fetch(`${API_BASE}/api/orders/${orderId}/stream`, {
       headers: { Authorization: `Bearer ${authToken}` },
     }).then(async (res) => {
@@ -85,6 +87,34 @@ export default function App() {
         }
       }
     });
+  }
+
+  function startVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Voice input works best in Chrome or Edge.");
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = lang;
+    recognition.interimResults = false;
+    setListening(true);
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      setInput(transcript);
+      sendMessage(transcript);
+    };
+    recognition.onerror = () => setListening(false);
+    recognition.onend = () => setListening(false);
+    recognition.start();
+  }
+
+  function speakText(text) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = /[\u0C80-\u0CFF]/.test(text) ? "kn-IN" : "en-IN";
+    window.speechSynthesis.speak(utterance);
   }
 
   async function sendMessage(text) {
@@ -173,6 +203,23 @@ export default function App() {
           {messages.map((m, i) => (
             <div key={i} className={`msg ${m.role}`}>
               {m.content}
+              {m.role === "assistant" && (
+                <button
+                  type="button"
+                  onClick={() => speakText(m.content)}
+                  style={{
+                    marginLeft: 8,
+                    background: "transparent",
+                    border: "none",
+                    color: "#98a2b3",
+                    cursor: "pointer",
+                    fontSize: 13,
+                  }}
+                  title="Listen"
+                >
+                  🔊
+                </button>
+              )}
             </div>
           ))}
 
@@ -207,10 +254,28 @@ export default function App() {
             sendMessage(input);
           }}
         >
+          <button
+            type="button"
+            className="btn"
+            style={{ background: "#1f2430", border: "1px solid #2a3142", padding: "0 12px" }}
+            onClick={() => setLang(lang === "kn-IN" ? "en-IN" : "kn-IN")}
+            title="Switch voice language"
+          >
+            {lang === "kn-IN" ? "KN" : "EN"}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            style={{ background: listening ? "#ef4444" : "#1f2430", border: "1px solid #2a3142", padding: "0 12px" }}
+            onClick={startVoiceInput}
+            title="Speak in Kannada or English"
+          >
+            {listening ? "●" : "🎤"}
+          </button>
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask Genie in English or Hinglish… (e.g. spicy veg under ₹300)"
+            placeholder="Ask Genie in English, Hinglish, or ಕನ್ನಡ…"
           />
           <button className="btn" type="submit" disabled={loading || !token}>
             Send

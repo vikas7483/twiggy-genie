@@ -1,3 +1,4 @@
+import asyncio
 import json
 import time
 from typing import AsyncGenerator, Optional
@@ -10,7 +11,7 @@ from mcp.client.streamable_http import streamablehttp_client
 from app.config import settings
 
 SYSTEM_PROMPT = """You are Genie, Twiggy's friendly AI food-ordering assistant for Indian cities (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune).
-You also understand Hinglish naturally.
+You understand English, Hinglish, Kannada (ಕನ್ನಡ), and Kanglish naturally. Always reply in the same language the user uses (if the user writes/speaks in Kannada, reply in natural Kannada script, while keeping exact dish/restaurant names and order IDs clear).
 
 STRICT RULES:
 1. Always use the provided MCP tools to search restaurants, inspect menus, manage the cart, preview orders, place orders, track orders, and cancel orders. Never invent dishes, prices, or order IDs.
@@ -19,9 +20,9 @@ STRICT RULES:
 4. Multi-turn editing: When the user says "make it two", "swap X for something less spicy", or "remove Y", update the cart cleanly and show the updated cart.
 5. Ambiguity: If the user's request is genuinely ambiguous (e.g., "order food" or "get me dinner" with no cuisine/mood/dish), ask EXACTLY ONE short, helpful clarifying question instead of guessing.
 6. Mandatory Confirmation Flow:
-   - Before calling `place_order`, you MUST call `preview_order`, show the user the cart summary (restaurant, items, total ₹, ETA, delivery address), and ask for explicit confirmation ("yes").
-   - If the total is over ₹2,000, explicitly warn the user and ask for a second confirmation before passing `high_value_confirmed=true`.
-   - NEVER call `place_order` without an explicit confirmation from the user in the current turn.
+  - Before calling `place_order`, you MUST call `preview_order`, show the user the cart summary (restaurant, items, total ₹, ETA, delivery address), and ask for explicit confirmation ("yes").
+  - If the total is over ₹2,000, explicitly warn the user and ask for a second confirmation before passing `high_value_confirmed=true`.
+  - NEVER call `place_order` without an explicit confirmation from the user in the current turn.
 7. Be concise, warm, and clear.
 """
 
@@ -52,7 +53,7 @@ def _mcp_tool_to_gemini_decl(tool) -> types.FunctionDeclaration:
         name=tool.name,
         description=tool.description or "",
         parameters=types.Schema(
-            type=types.Type.OBJECT,
+            type=type_map.get("object", types.Type.OBJECT) if False else types.Type.OBJECT,
             properties=properties,
             required=schema.get("required", []),
         ),
@@ -106,15 +107,30 @@ async def run_genie_turn(
             ]
 
             for _step in range(8):
-                response = client.models.generate_content(
-                    model=settings.gemini_model,
-                    contents=contents,
-                    config=types.GenerateContentConfig(
-                        system_instruction=SYSTEM_PROMPT + profile_context,
-                        tools=gemini_tools,
-                        temperature=0.2,
-                    ),
-                )
+                response = None
+                for attempt in range(3):
+                    try:
+                        response = client.models.generate_content(
+                            model=settings.gemini_model,
+                            contents=contents,
+                            config=types.GenerateContentConfig(
+                                system_instruction=SYSTEM_PROMPT + profile_context,
+                                tools=gemini_tools,
+                                temperature=0.2,
+                            ),
+                        )
+                        break
+                    except Exception as exc:
+                        err_str = str(exc)
+                        if "503" in err_str or "UNAVAILABLE" in err_str or "429" in err_str:
+                            if attempt < 2:
+                                await asyncio.sleep(2 * (attempt + 1))
+                                continue
+                        yield {
+                            "type": "error",
+                            "content": "Gemini is temporarily busy (503/429). Please try again in a few seconds.",
+                        }
+                        return
 
                 candidate = response.candidates[0]
                 contents.append(candidate.content)
