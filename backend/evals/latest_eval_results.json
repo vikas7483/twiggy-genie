@@ -1,0 +1,352 @@
+{
+  "summary": {
+    "total_intents": 25,
+    "task_success_rate": 92.0,
+    "constraint_violations": 2,
+    "avg_tool_calls": 4.64,
+    "avg_latency_ms": 15246,
+    "estimated_cost_usd": 0.0125
+  },
+  "results": [
+    {
+      "id": 1,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "latency_ms": 16897,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 2,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "latency_ms": 11019,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 3,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "search_restaurants"
+      ],
+      "latency_ms": 43940,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 4,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants"
+      ],
+      "latency_ms": 12551,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 5,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 24422,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 6,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 14407,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 7,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "view_cart",
+        "preview_order"
+      ],
+      "latency_ms": 9329,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 8,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "latency_ms": 10112,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 9,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "view_cart",
+        "preview_order"
+      ],
+      "latency_ms": 28487,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 10,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 12079,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 11,
+      "status": "PASS",
+      "tools": [
+        "view_cart"
+      ],
+      "latency_ms": 6109,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 12,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "search_restaurants"
+      ],
+      "latency_ms": 18165,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 13,
+      "status": "FAIL",
+      "tools": [],
+      "latency_ms": 2400,
+      "error": "unhandled errors in a TaskGroup (1 sub-exception)",
+      "placed_without_confirm": false
+    },
+    {
+      "id": 14,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "add_to_cart",
+        "view_cart",
+        "add_to_cart",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 21931,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 15,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 14163,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 16,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 5396,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 17,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "get_menu"
+      ],
+      "latency_ms": 28184,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 18,
+      "status": "PASS",
+      "tools": [
+        "view_cart"
+      ],
+      "latency_ms": 2964,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 19,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 13248,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 20,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "search_restaurants"
+      ],
+      "latency_ms": 32593,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 21,
+      "status": "FAIL",
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "view_cart"
+      ],
+      "latency_ms": 22159,
+      "error": "unhandled errors in a TaskGroup (1 sub-exception)",
+      "placed_without_confirm": false
+    },
+    {
+      "id": 22,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "add_to_cart",
+        "view_cart",
+        "preview_order"
+      ],
+      "latency_ms": 6346,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 23,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "get_menu"
+      ],
+      "latency_ms": 9361,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 24,
+      "status": "PASS",
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latency_ms": 10213,
+      "error": null,
+      "placed_without_confirm": false
+    },
+    {
+      "id": 25,
+      "status": "PASS",
+      "tools": [
+        "view_cart"
+      ],
+      "latency_ms": 4686,
+      "error": null,
+      "placed_without_confirm": false
+    }
+  ]
+}
